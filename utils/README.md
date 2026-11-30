@@ -15,6 +15,13 @@ Updates system including `apt`, `nix`, `python`, and more.
 Frees disk space held by `nix`, `apt`, `snap`, `pre-commit`, `go`, container tools, scanner databases, and more.
 The script cleans only the tools that are installed.
 It keeps the Go module cache and tagged container images, because a download of them again is slow.
+It deletes all kind clusters, and their state is lost.
+
+### sysctl.sh
+
+Sets kernel parameters that home-manager cannot set, because they apply to the whole system.
+It writes `/etc/sysctl.d/60-dotfiles.conf` and loads it without a reboot.
+It raises the inotify limits, so a rootless kind cluster does not leave GNOME Shell extensions and editors unable to watch files.
 
 ### rootless_docker.sh
 

@@ -27,6 +27,7 @@
 #     under .claude/worktrees and after 2 weeks idle elsewhere
 #
 #   Containers and Scanners:
+#   - kind: delete all clusters
 #   - docker: remove stopped containers, unused networks, dangling images,
 #     and images older than a week that no container uses
 #   - buildah: remove dangling images and build cache
@@ -46,7 +47,8 @@
 #   - Individual tools must be installed for their respective cleanup
 #
 # Note:
-#   Nothing here removes data that a tool cannot fetch or rebuild again.
+#   Except kind clusters, nothing here removes data that a tool cannot
+#   fetch or rebuild again. A deleted cluster loses its state.
 #   The Go module cache and recent container images stay, because a
 #   download of them again is slow. Scanners download their database on
 #   the next scan, and "terraform init" fetches providers again.
@@ -129,6 +131,12 @@ if [ -x "$(command -v git)" ]; then
                 done
             git --git-dir="$gitdir" worktree prune
         done
+fi
+
+# kind clusters hold inotify instances and memory while they run. This runs
+# first, so the docker cleanup below removes what the clusters leave.
+if [ -x "$(command -v kind)" ]; then
+    kind delete clusters --all
 fi
 
 # docker. Images a week old that no container uses go; newer ones stay.

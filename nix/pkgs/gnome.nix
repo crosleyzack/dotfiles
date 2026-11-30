@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   window-calls = pkgs.gnomeExtensions.window-calls;
@@ -126,6 +126,19 @@ in
         lock-enabled = true;
         lock-delay = 0;
         idle-activation-enabled = true;
+      };
+      # keep the file indexer out of caches and bulk data; the first four
+      #  entries are the upstream defaults
+      "org/freedesktop/tracker3/miner/files" = {
+        ignored-directories = [
+          "po"
+          "CVS"
+          "core-dumps"
+          "lost+found"
+          "${config.home.homeDirectory}/tmp"
+          "${config.home.homeDirectory}/go"
+          "${config.home.homeDirectory}/snap"
+        ];
       };
   };
 }
