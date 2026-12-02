@@ -8,6 +8,7 @@
     syft
     grype
     trivy
+    semgrep
     # images
     cue
     apko
