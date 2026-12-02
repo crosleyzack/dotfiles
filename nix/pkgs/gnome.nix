@@ -128,16 +128,18 @@ in
         idle-activation-enabled = true;
       };
       # keep the file indexer out of caches and bulk data; the first four
-      #  entries are the upstream defaults
-      "org/freedesktop/tracker3/miner/files" = {
+      #  entries are the upstream defaults. The Tracker3 schema still uses the
+      #  tracker (not tracker3) dconf path. Entries must be folder names, because
+      #  localsearch rejects absolute paths; these match at any depth.
+      "org/freedesktop/tracker/miner/files" = {
         ignored-directories = [
           "po"
           "CVS"
           "core-dumps"
           "lost+found"
-          "${config.home.homeDirectory}/tmp"
-          "${config.home.homeDirectory}/go"
-          "${config.home.homeDirectory}/snap"
+          "tmp"
+          "go"
+          "snap"
         ];
       };
   };
