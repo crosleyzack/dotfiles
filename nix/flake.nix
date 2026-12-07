@@ -2,13 +2,13 @@
     description = "Home Manager configuration of every machine";
 
     inputs = {
-        nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+        nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
         # Holds a package that the release keeps at a version too old. Read it
         # as pkgs.unstable.<name>. home-manager stays on the release, because
         # the module of a program expects the names of that release.
         nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
         home-manager = {
-            url = "github:nix-community/home-manager/release-26.05";
+            url = "github:nix-community/home-manager/release-26.11";
             inputs.nixpkgs.follows = "nixpkgs";
         };
     };

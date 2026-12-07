@@ -6,9 +6,11 @@ let
   # gives no option for extraPkgs, thus this wraps wrapAppImage to add it.
   bazecor = pkgs.bazecor.override {
     appimageTools = pkgs.appimageTools // {
-      wrapAppImage = args: pkgs.appimageTools.wrapAppImage (args // {
-        extraPkgs = p: (args.extraPkgs p) ++ [ p.systemdMinimal ];
-      });
+      wrapAppImage = args: pkgs.appimageTools.wrapAppImage (finalAttrs:
+        let attrs = pkgs.lib.toFunction args finalAttrs; in
+        attrs // {
+          extraPkgs = p: (attrs.extraPkgs p) ++ [ p.systemdMinimal ];
+        });
     };
   };
 in

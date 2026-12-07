@@ -18,7 +18,7 @@
 #      holds under the name of the user
 #
 # Environment Variables:
-#   NIX_VERSION              - Nix channel version to install (default: 25.11)
+#   NIX_VERSION              - Nix channel version to install (default: 26.11)
 #                              See: https://nixos.wiki/wiki/Nix_channels
 #   SETUP_NIX_CHANNEL        - Whether to setup Nix channels (default: true)
 #   SETUP_HOME_MANAGER       - Whether to install home-manager (default: true)
@@ -49,7 +49,7 @@
 ################################################################################
 
 # NOTE: this can also be run to update nix version. Simply change `VERSION` below to the appropriate value. See https://nixos.wiki/wiki/Nix_channels
-VERSION="${NIX_VERSION:-26.05}"
+VERSION="${NIX_VERSION:-26.11}"
 SETUP_CHANNEL="${SETUP_NIX_CHANNEL:-true}"
 INSTALL_HOME_MANAGER="${SETUP_HOME_MANAGER:-true}"
 # get dir containing this file
