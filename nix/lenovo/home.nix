@@ -20,6 +20,7 @@
     ../pkgs/gnome.nix
     ../pkgs/go.nix
     ../pkgs/pkgs.nix
+    ../pkgs/power.nix
     ../pkgs/protobuf.nix
     ../pkgs/proxychains.nix
     ../pkgs/rust.nix

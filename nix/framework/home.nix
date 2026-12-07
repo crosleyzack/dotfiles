@@ -25,6 +25,7 @@
     ../pkgs/go.nix
     ../pkgs/mcp.nix
     ../pkgs/pkgs.nix
+    ../pkgs/power.nix
     ../pkgs/protobuf.nix
     ../pkgs/proxychains.nix
     ../pkgs/rust.nix
