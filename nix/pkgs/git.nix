@@ -4,6 +4,8 @@ let
   cfg = config.my.git.identity;
   # The google VM makes no commit or tag signature. The DCO sign-off stays.
   sign = config.home.sessionVariables.NIX_SYSTEM_ID != "google";
+  # The google VM has no SSH key: it pushes over HTTPS through gh's credential helper.
+  ssh = config.home.sessionVariables.NIX_SYSTEM_ID != "google";
 
   # DCO sign-off hook, written as a plain #!/bin/sh script with no /nix/store
   # references. It is installed into git's init.templateDir (see below) as a
@@ -77,8 +79,7 @@ in {
                 editor = "vim";
               };
               color.ui = true;
-              # use ssh for auth
-              url = {
+              url = lib.optionalAttrs ssh {
                   "ssh://git@github.com" = {
                       insteadOf = "https://github.com";
                   };

@@ -1,6 +1,9 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
-{
+let
+  # The google VM has no SSH key: it pushes over HTTPS through gh's credential helper.
+  ssh = config.home.sessionVariables.NIX_SYSTEM_ID != "google";
+in {
   home.packages = with pkgs; [
     # remove this because it loads nodejs which is huge
     # github-runner
@@ -11,7 +14,7 @@
           extensions = [ pkgs.gh-stack ];
           settings = {
               editor = "vim";
-              git_protocol = "ssh";
+              git_protocol = if ssh then "ssh" else "https";
               color_labels = "enabled";
               spinner = "enabled";
           };
