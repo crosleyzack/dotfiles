@@ -12,7 +12,7 @@
         AddKeysToAgent = "yes";
         Compression = "yes";
         ControlMaster = "auto";
-        ControlPath = "~/.ssh/master-%r@%n:%p";
+        ControlPath = "~/.ssh/master-%C";
         ControlPersist = "30s";
         UseRoaming = "no";
         HashKnownHosts = "yes";
