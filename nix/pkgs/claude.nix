@@ -26,6 +26,7 @@ let
 
   plugins = [
     "gopls-lsp"
+    "incident-io"
     "linear"
   ];
 
