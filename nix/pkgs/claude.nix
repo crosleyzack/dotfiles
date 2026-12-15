@@ -1964,6 +1964,8 @@ let
     # /effort writes this key. Do not set CLAUDE_CODE_EFFORT_LEVEL: the
     # environment variable overrides the session and makes /effort a no-op.
     effortLevel = defaultEffort;
+    fastMode = false;
+    ultracode = false;
 
     statusLine = {
       type = "command";
