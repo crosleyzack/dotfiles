@@ -63,11 +63,18 @@
             set -g @nova-nerdfonts true
             set -g @nova-segment-zoomed "#{?window_zoomed_flag,🔍︎,}"
             set -g @nova-segments-0-right "zoomed"
+            # keep the left side free for the command prompt
+            set -g @nova-pane-justify "right"
           '';
         }
       ];
       extraConfig = ''
         set -g history-file "$HOME/.config/tmux/history"
+        # narrow the prompt so the right-justified window list stays visible; overrides nova's message styles
+        set -g message-style "bg=#282a36,fg=#f8f8f2,align=left,width=70%"
+        set -g message-command-style "bg=#44475a,fg=#f8f8f2,align=left,width=70%"
+        # nova only draws right-pointing separators, so flip them to match the right-justified window list
+        set -g window-status-current-format "#[fg=#6272a4,bg=#44475a]#[fg=#f8f8f2,bg=#6272a4] #S:#I:#W #[fg=#44475a,bg=#6272a4]"
         # add useful aliases
         set -s command-alias[6] "aliases=show-options command-alias"
         set -s command-alias[7] ns='new -s'
