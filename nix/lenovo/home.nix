@@ -34,9 +34,6 @@
     ../pkgs/zsh.nix
   ];
 
-  # Fedora holds no multiarch directory.
-  my.dev.zed.vulkanLibs = "/usr/lib64";
-
   # for fedora machines
   home.shellAliases = {
     docker = "podman";

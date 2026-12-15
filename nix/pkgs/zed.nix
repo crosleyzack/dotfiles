@@ -9,8 +9,6 @@ let
   # code.nix declares this option. The fallback keeps zed.nix usable without it.
   dockerPath = lib.attrByPath [ "my" "dev" "containers" "dockerPath" ] "docker" config;
 
-  hostLibs = config.my.dev.zed.vulkanLibs;
-
   # "github.copilot.enable" in code.nix permits suggestions in these languages only.
   predictionLanguages = [
     "Dockerfile"
@@ -24,18 +22,6 @@ let
   ];
 in
 {
-  options.my.dev.zed.vulkanLibs = lib.mkOption {
-    type = lib.types.str;
-    default = "/usr/lib/x86_64-linux-gnu";
-    description = ''
-      Directory of the host that holds the Vulkan driver of Mesa.
-      Zed draws with Vulkan, and the nix loader reads no /etc/ld.so.cache.
-      The driver and every library of it stay invisible without this path.
-      The default holds for a Debian machine, of a multiarch directory.
-      Override per-device (e.g. "/usr/lib64" on Fedora) in that machine's home.nix.
-    '';
-  };
-
   config.programs.zed-editor = {
     enable = true;
     enableMcpIntegration = true;
@@ -49,13 +35,22 @@ in
     #
     # "extraPackages" appends to the PATH, thus the go of the host wins. gopls
     # runs "go" off the PATH, thus this prefix gives it the go of the store.
+    #
+    # Zed draws with Vulkan, and the loader of nixpkgs finds no driver off
+    # NixOS. VK_DRIVER_FILES names the Mesa drivers of the store, which need
+    # no root and no host glibc. The loader skips a driver of absent hardware.
     package = pkgs.symlinkJoin {
-      name = "zed-editor-host-vulkan";
+      name = "zed-editor-wrapped";
       paths = [ pkgs.zed-editor ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
         wrapProgram $out/bin/zeditor \
-          --suffix LD_LIBRARY_PATH : ${hostLibs} \
+          --set VK_DRIVER_FILES ${
+            lib.concatMapStringsSep ":" (gpu: "${pkgs.mesa}/share/vulkan/icd.d/${gpu}_icd.x86_64.json") [
+              "radeon"
+              "intel"
+            ]
+          } \
           --prefix PATH : ${lib.makeBinPath [ pkgs.go ]} \
           --set SHELL ${pkgs.zsh}/bin/zsh
       '';
