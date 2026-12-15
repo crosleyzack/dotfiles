@@ -198,10 +198,15 @@ in
       # Zed docks the agent panel left and every other panel right. These
       # settings hold the opposite layout.
       project_panel.dock = "left";
+      project_panel.default_width = 150;
       git_panel.dock = "left";
       outline_panel.dock = "left";
       collaboration_panel.dock = "left";
       agent.dock = "right";
+      agent.threads_sidebar = {
+        auto_open = true;
+        default_width = 150;
+      };
       # The left dock holds four panels with different default widths. This
       # setting gives them one width. Zed defaults to this value.
       resize_all_panels_in_dock = [ "left" ];
