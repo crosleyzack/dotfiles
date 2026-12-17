@@ -23,8 +23,8 @@ let
   crosleyzackSkills = pkgs.fetchFromGitHub {
     owner = "crosleyzack";
     repo = "skills";
-    rev = "838493963717e167a84c0d3373e388bb1558aeb1"; # main, bots cannot merge code
-    hash = "sha256-u/T77AhcPoLsB4iucEobZNkdJRZBqbY2476TiYf8/5Q=";
+    rev = "289ed2d1bef669fe37545ea503b5e1804c68f61d"; # main, update review skills
+    hash = "sha256-p8NvuGV/5glAHpfoBH3gVs1bfZpG0ghhxFvLq/c9Wr8=";
   };
 
   # This repo has no plugin.json, so each skill folder gets its own link.
