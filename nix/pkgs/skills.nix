@@ -23,8 +23,8 @@ let
   crosleyzackSkills = pkgs.fetchFromGitHub {
     owner = "crosleyzack";
     repo = "skills";
-    rev = "289ed2d1bef669fe37545ea503b5e1804c68f61d"; # main, update review skills
-    hash = "sha256-p8NvuGV/5glAHpfoBH3gVs1bfZpG0ghhxFvLq/c9Wr8=";
+    rev = "cc1610f77d9d7da6deb1f205de0b3965974b06f8"; # main, add notify-when skill
+    hash = "sha256-2zsZoOafBJ7woADREK/4thfSV+xWQmSPztseVFrzA/U=";
   };
 
   # This repo has no plugin.json, so each skill folder gets its own link.
@@ -33,6 +33,7 @@ let
     bot-plan = "${crosleyzackSkills}/skills/bot-plan";
     bot-review = "${crosleyzackSkills}/skills/bot-review";
     golang-deslop = "${crosleyzackSkills}/skills/golang-deslop";
+    notify-when = "${crosleyzackSkills}/skills/notify-when";
     progressive-implement = "${crosleyzackSkills}/skills/progressive-implement";
     slop-review = "${crosleyzackSkills}/skills/slop-review";
   };
