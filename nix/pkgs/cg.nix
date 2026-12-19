@@ -36,7 +36,8 @@
       #!/bin/sh
       set -eu
 
-      HOME=/home/zackary_crosley_chainguard_dev
+      USER_NAME=zackary_crosley_chainguard_dev
+      HOME=/home/$USER_NAME
       BACKING=$HOME/nix
       TIMEOUT=120
 
@@ -50,7 +51,16 @@
           sleep 2
       done
 
-      exec "$HOME/dev/dotfiles/nix/utils/bind-store.sh" "$BACKING"
+      "$HOME/dev/dotfiles/nix/utils/bind-store.sh" "$BACKING"
+
+      # The new root disk holds the /etc/shells and /etc/passwd of the image,
+      # thus set the login shell again, now that the mount shows the profile.
+      NIX_ZSH=$HOME/.nix-profile/bin/zsh
+      if [ -x "$NIX_ZSH" ]; then
+          grep -qxF "$NIX_ZSH" /etc/shells || echo "$NIX_ZSH" >> /etc/shells
+          usermod -s "$NIX_ZSH" "$USER_NAME" \
+              || echo "startup-script: could not set the login shell of $USER_NAME" >&2
+      fi
     '';
   };
 }
