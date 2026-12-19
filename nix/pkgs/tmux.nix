@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   home.shellAliases = {
@@ -12,7 +12,8 @@
       enable = true;
       baseIndex = 0;
       historyLimit = 1000000;
-      shell = "${pkgs.zsh}/bin/zsh";
+      # The profile path outlives a garbage collection, and a store path does not.
+      shell = "${config.home.profileDirectory}/bin/zsh";
       terminal = "tmux-256color";
       # use vi mode with C-w to mirror nvim bindings
       keyMode = "vi";
@@ -27,6 +28,11 @@
             set -g @resurrect-save '!'
             set -g @resurrect-restore '@'
             set -g @resurrect-dir '$HOME/.config/tmux/resurrect'
+            # A save holds the command of each pane, and the Nix wrappers run
+            # store paths, e.g. vim-full/bin/vim -u <store>-vimrc. Reduce each to
+            # its bare name, so a restore finds it on PATH after garbage
+            # collection, and "vim" matches the restore list again.
+            set -g @resurrect-hook-post-save-layout 'sed -i -E "s, -u /nix/store/[^ ]*-vimrc,,g; s,/nix/store/[a-z0-9]{32}-[^/ ]*/bin/,,g"'
           '';
         }
         {
@@ -34,8 +40,10 @@
           plugin = tmuxPlugins.continuum;
           extraConfig = ''
             set -g @continuum-restore 'on'
-            set -g @continuum-boot 'on'
-            set -g @continuum-systemd-start-cmd 'new-session -d -s main'
+            # Off: the plugin writes its systemd unit once, outside home-manager,
+            # and that unit keeps a store path that garbage collection deletes.
+            # startup/startup_program.sh starts the "main" session at login.
+            set -g @continuum-boot 'off'
             set -g @continuum-save-interval '10'
           '';
         }
