@@ -12,15 +12,13 @@
 #   1. Auto-detects or uses provided system ID to apply machine-specific configs
 #   2. Binds /nix to persistent storage, on a system that needs it
 #   3. Installs Nix package manager if not already present
-#   4. Configures Nix channels (nixpkgs stable)
-#   5. Installs home-manager and sets up the appropriate channel
-#   6. Applies the home-manager configuration of this machine, which nix/flake.nix
-#      holds under the name of the user
+#   4. Removes the nixpkgs channel that the Nix installer adds
+#   5. Runs the home-manager of flake.lock, which applies the configuration of
+#      this machine and installs home-manager into the profile
+#   6. Installs a default python with uv
+#   7. Sets the login shell to the zsh of the Nix profile
 #
 # Environment Variables:
-#   NIX_VERSION              - Nix channel version to install (default: 26.11)
-#                              See: https://nixos.wiki/wiki/Nix_channels
-#   SETUP_NIX_CHANNEL        - Whether to setup Nix channels (default: true)
 #   SETUP_HOME_MANAGER       - Whether to install home-manager (default: true)
 #   NIX_SYSTEM_ID            - System identifier: 'framework', 'lenovo', or 'google'
 #                              Auto-detected via dmidecode if not set
@@ -44,13 +42,10 @@
 #   Then update NIX_INSTALLER_CHECKSUM below or pass as environment variable.
 #
 # Note:
-#   This script can also be run to update the Nix version by changing the
-#   NIX_VERSION environment variable to the desired version.
+#   The nixpkgs and home-manager release comes from flake.nix. This script
+#   creates no channel: nix.channels in flake.nix pins <nixpkgs> to flake.lock.
 ################################################################################
 
-# NOTE: this can also be run to update nix version. Simply change `VERSION` below to the appropriate value. See https://nixos.wiki/wiki/Nix_channels
-VERSION="${NIX_VERSION:-26.11}"
-SETUP_CHANNEL="${SETUP_NIX_CHANNEL:-true}"
 INSTALL_HOME_MANAGER="${SETUP_HOME_MANAGER:-true}"
 # get dir containing this file
 FILE_PATH=$(realpath $BASH_SOURCE)
@@ -75,7 +70,7 @@ if [ -z "$NIX_SYSTEM_ID" ]; then
     fi
     NIX_SYSTEM_ID="$(sudo dmidecode -s system-manufacturer | awk '{print tolower($0)}')"
 fi
-if [ ! -d "$DIR_PATH/$NIX_SYSTEM_ID" ]; then
+if [ -z "$NIX_SYSTEM_ID" ] || [ ! -d "$DIR_PATH/$NIX_SYSTEM_ID" ]; then
     printf "Error: no configuration for system '%s'.\nSet NIX_SYSTEM_ID to 'framework', 'lenovo', or 'google'.\n" "$NIX_SYSTEM_ID" >&2
     exit 1
 fi
@@ -98,7 +93,7 @@ fi
 # This MUST be set before running the script.
 NIX_INSTALLER_CHECKSUM="${NIX_INSTALLER_CHECKSUM:-9adda97297d9e8ab360df95c729eabff4f4f93d6db091953c3a68f29e3fb130c}"
 
-printf "SETUP_CHANNEL=$SETUP_CHANNEL; INSTALL_HOME_MANAGER=$INSTALL_HOME_MANAGER; NIX_SYSTEM_ID=$NIX_SYSTEM_ID; NIX_STORE_BACKING=${NIX_STORE_BACKING:-none}\n"
+printf "INSTALL_HOME_MANAGER=$INSTALL_HOME_MANAGER; NIX_SYSTEM_ID=$NIX_SYSTEM_ID; NIX_STORE_BACKING=${NIX_STORE_BACKING:-none}\n"
 
 # Put the store on persistent storage before anything looks for one at /nix.
 # --migrate keeps a store that a previous run left on the root disk.
@@ -187,36 +182,36 @@ fi
 # ensure nix has been sourced
 source $HOME/.nix-profile/etc/profile.d/nix.sh
 
-# Add nixpkgs stable and unstable
-if $SETUP_CHANNEL; then
-    printf "\nsetting up channel https://channels.nixos.org/nixos-$VERSION..."
-    # remove the default channels
-    nix-channel --remove unstable
-    nix-channel --remove nixpkgs
-
-    # add specified version
-    nix-channel --add "https://channels.nixos.org/nixos-$VERSION" nixpkgs
-    nix-channel --update
-fi
+# The Nix installer adds a nixpkgs-unstable channel. Nothing reads it, because
+# home-manager pins <nixpkgs> to flake.lock through nix.channels.
+nix-channel --remove nixpkgs
 
 # Install home manager
 if $INSTALL_HOME_MANAGER; then
-    printf "\ninstalling home manager"
-
-    # add and sync channel
-    nix-channel --remove home-manager
-    nix-channel --add "https://github.com/nix-community/home-manager/archive/release-$VERSION.tar.gz" home-manager
-    nix-channel --update
-
-    # install home manager
-    nix-shell '<home-manager>' -A install
-    source $HOME/.nix-profile/etc/profile.d/hm-session-vars.sh
-
     printf "\nconfiguring as $NIX_SYSTEM_ID system..."
 
-    # The text after "#" names the configuration of flake.nix, which holds one
-    # for each machine under the id of that machine.
-    cd "$DIR_PATH" && NIX_CONFIG="experimental-features = nix-command flakes cgroups" home-manager switch -b backup --flake ".#$NIX_SYSTEM_ID"
+    # --inputs-from runs the home-manager of flake.lock, thus no channel is
+    # needed. The switch then installs home-manager into the profile, because
+    # common.nix sets programs.home-manager.enable. The text after "#" names
+    # the configuration of flake.nix for this machine.
+    cd "$DIR_PATH" && NIX_CONFIG="experimental-features = nix-command flakes cgroups" \
+        nix run --inputs-from . home-manager -- switch -b backup --flake ".#$NIX_SYSTEM_ID"
+
+    if [ -r "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]; then
+        source "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+    fi
+
+    # uv puts python and python3 in ~/.local/bin, ahead of the system python3.
+    # Its build does not link to the Nix store, thus garbage collection keeps it.
+    uv python install --default
+
+    # Point the login shell at the profile zsh, which outlives a garbage
+    # collection. chsh accepts only a shell that /etc/shells lists.
+    NIX_ZSH="$HOME/.nix-profile/bin/zsh"
+    if [ -x "$NIX_ZSH" ]; then
+        grep -qxF "$NIX_ZSH" /etc/shells || echo "$NIX_ZSH" | sudo tee -a /etc/shells
+        [ "$(getent passwd "$USER" | cut -d: -f7)" = "$NIX_ZSH" ] || sudo chsh -s "$NIX_ZSH" "$USER"
+    fi
 fi
 
 printf "\nInstall completed. Relaunch shell to use nix\n"
