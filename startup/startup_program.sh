@@ -9,10 +9,10 @@
 #   script.
 #
 # Behavior:
-#   1. Starts a detached tmux session in the background
+#   1. Starts a detached tmux session named "main" in the background
 #   2. Determines which system profile to use based on NIX_SYSTEM_ID:
-#      - "framework": Launches work setup (Nix VSCode, Snap apps, gnome-terminal)
-#      - Default: Launches personal setup (Flatpak apps, ptyxis terminal)
+#      - "framework": Launches work setup (Nix Zed, Firefox, Snap Slack, ptyxis)
+#      - Default: Launches personal setup (Flatpak apps, ptyxis with tmux)
 #   3. Launches all applications in the selected profile:
 #      - Each program is executed in the background
 #      - Output is redirected to /dev/null
@@ -24,13 +24,10 @@
 # System Profiles:
 #
 #   Framework (work):
-#   - VSCode (from Nix)
 #   - Zed (from Nix)
-#   - Firefox (Snap)
+#   - Firefox
 #   - Slack (Snap)
-#   - Proton Pass (Snap)
-#   - Obsidian (Snap)
-#   - Ptyxis terminal with tmux
+#   - Ptyxis terminal with the Nix zsh
 #
 #   Default (personal):
 #   - Firefox
@@ -47,7 +44,7 @@
 #                   Set by Nix home-manager configuration
 #
 # Prerequisites:
-#   - tmux installed on host system
+#   - tmux and zsh installed by Nix, in $HOME/.nix-profile/bin
 #   - position_windows.sh in the same directory
 #   - Applications specified in the profile must be installed
 #   - The prerequisites of position_windows.sh, which holds the control of
@@ -74,7 +71,7 @@ echo "NIX_SYSTEM_ID=$NIX_SYSTEM_ID"
 case $NIX_SYSTEM_ID in
     framework)
         # work
-        declare -a progs=("$NIX_BIN/zeditor" "firefox &" "snap run slack" "ptyxis -e $NIX_BIN/zsh")
+        declare -a progs=("$NIX_BIN/zeditor" "firefox" "snap run slack" "ptyxis -e $NIX_BIN/zsh")
     ;;
     *)
         # default

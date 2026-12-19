@@ -8,7 +8,8 @@
 #   creating and installing a desktop entry file.
 #
 # Behavior:
-#   1. Verifies required tools are installed (wmctrl, xrandr)
+#   1. Verifies that gdbus is installed, and warns if the Window Calls
+#      extension is not enabled
 #   2. Creates a .desktop file that executes startup_program.sh
 #   3. Passes NIX_SYSTEM_ID environment variable if it's set
 #   4. Creates the desktop entry file in the script's directory
@@ -27,9 +28,9 @@
 #                   to determine which application profile to launch
 #
 # Prerequisites:
-#   - wmctrl installed (for window positioning)
-#   - xrandr installed (for screen resolution detection)
-#   - GNOME desktop environment (or compatible)
+#   - gdbus (package libglib2.0-bin), which position_windows.sh calls
+#   - GNOME Shell with the "Window Calls" extension enabled
+#     (window-calls@domandoman.xyz). nix/pkgs/gnome.nix installs it.
 #   - startup_program.sh in the same directory
 #
 # Usage:
@@ -42,14 +43,16 @@ FILE_PATH=$(realpath $BASH_SOURCE)
 DIR_PATH=$(dirname $FILE_PATH)
 # echo "DIR_PATH = $DIR_PATH"
 
-if [ ! -f "$(command -v wmctrl)" ]; then
-    echo "wmctrl must be installed for startup program to work"
+if ! command -v gdbus &>/dev/null; then
+    echo "gdbus must be installed for startup program to work (package libglib2.0-bin)"
     exit 1
 fi
 
-if [ ! -f "$(command -v xrandr)" ]; then
-    echo "xrandr must be installed for startup program to work"
-    exit 1
+# Only a warning: home-manager enables the extension, and GNOME loads it at the
+# next login, which can come after this script on a new machine.
+WC_UUID="window-calls@domandoman.xyz"
+if ! gnome-extensions list --enabled 2>/dev/null | grep -qx "$WC_UUID"; then
+    echo "warning: GNOME extension $WC_UUID is not enabled, thus windows will not be positioned"
 fi
 
 COMMAND="$DIR_PATH/startup_program.sh"
@@ -60,7 +63,7 @@ fi
 
 # Create startup.desktop
 DESKTOP_FILE="startup.desktop"
-rm -f $DESKTOP_FILE
+rm -f "$DIR_PATH/$DESKTOP_FILE"
 echo "[Desktop Entry]
 Type=Application
 Name=StartupScript
