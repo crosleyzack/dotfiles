@@ -4,7 +4,7 @@
 FROM registry.fedoraproject.org/fedora-toolbox:41
 
 # Install packages in file
-RUN yum -y install curl golang protobuf protobuf-devel protobuf-lite gcc gcc-c++ gdb kernel-devel direnv vim zsh tmux jq yq coreutils cmake gzip gettext git git-lfs ca-certificates diffutils unar telnet whois tor proxychains-ng net-tools golang-github-cloudflare-cfssl netcat host-spawn man-pages man-db man stow pgcli nmap telnet redis sqlite-devel ncurses-devel openssl-devel net-tools helm kubectl zlib-devel bzip2-devel readline-devel xsel
+RUN yum -y install curl golang protobuf protobuf-devel protobuf-lite gcc gcc-c++ gdb kernel-devel direnv vim zsh tmux jq yq coreutils cmake gzip gettext git git-lfs ca-certificates diffutils unar telnet whois tor proxychains-ng net-tools golang-github-cloudflare-cfssl netcat host-spawn man-pages man-db man stow pgcli nmap telnet redis sqlite-devel ncurses-devel openssl-devel net-tools helm kubectl zlib-devel bzip2-devel readline-devel xsel uv
 
 # Install go packages
 # ENV GOPATH=/usr/local/go
@@ -52,6 +52,5 @@ RUN ln -fs $(which host-spawn) /usr/local/bin/dconf
 # oh-my-zsh
 RUN bash -c "$(curl -fsSL https://install.ohmyz.sh/)"
 
-# setup pyenv
-RUN curl -fsSL https://pyenv.run | bash
-RUN curl -sSL https://install.python-poetry.org | python3 -
+# uv manages python versions, virtual environments, and projects
+RUN uv python install --default
