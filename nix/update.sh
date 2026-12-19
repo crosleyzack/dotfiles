@@ -9,7 +9,7 @@ set -e
 #
 # Behavior:
 #   1. Runs nix flake update to get the latest nixpkgs revision
-#   2. Checks that large packages are available in the binary cache; reverts flake.lock if not
+#   2. Dry-runs the build; reverts flake.lock if it fails, or if a large package is not in the binary cache
 #   3. Switches to the updated home-manager configuration using the flake
 #   4. Creates a backup of the previous configuration before switching
 #   5. Expires generations older than 10 days and collects garbage
@@ -19,7 +19,7 @@ set -e
 #
 # Prerequisites:
 #   - home-manager must be installed
-#   - flake.nix must hold a configuration under the name of this user
+#   - flake.nix must hold a configuration under the id of this machine
 ################################################################################
 
 FILE_PATH=$(realpath $BASH_SOURCE)
@@ -43,27 +43,36 @@ nix flake update --flake $DIR_PATH
 
 # Packages that should never be built from source (e.g. they take hours to compile).
 # If any of these are not in the binary cache, revert flake.lock and wait for the cache to catch up.
+# Each name is the start of a derivation name, before its version.
 PACKAGES_TO_NEVER_BUILD=(
     chromium # bazecor (electron app), vhs (uses playwright for rendering)
     dotnet-sdk # azure-cli
     vscode
-    mysql84
+    mysql
     postgresql
     gcc
 )
 
-# Use the nixpkgs revision from the flake.lock to match what home-manager will actually build
-NIXPKGS_REV=$(jq -r '.nodes.nixpkgs.locked.rev' $DIR_PATH/flake.lock)
-for pkg in "${PACKAGES_TO_NEVER_BUILD[@]}"; do
-    if nix build "github:NixOS/nixpkgs/${NIXPKGS_REV}#${pkg}" \
-        --option extra-substituters "https://nix-community.cachix.org" \
-        --dry-run 2>&1 | grep -q "will be built"; then
-        echo "ERROR: ${pkg} is not in the binary cache and would be built from source. Reverting flake.lock."
-        echo "Try again in a few hours once the cache has caught up."
-        git -C $DIR_PATH checkout -- flake.lock
-        exit 1
-    fi
-done
+# A dry run of the activation package lists what the switch below would build:
+# the real closure, with unfree, the unstable overlay, and the substituters of
+# nix.conf. A failed dry run stops the update, because it proves nothing.
+FLAKE_OUTPUT="$DIR_PATH#homeConfigurations.$NIX_SYSTEM_ID.activationPackage"
+if ! DRY_RUN=$(nix build "$FLAKE_OUTPUT" --dry-run 2>&1); then
+    echo "$DRY_RUN" >&2
+    echo "ERROR: the dry run of $FLAKE_OUTPUT failed. Reverting flake.lock."
+    git -C $DIR_PATH checkout -- flake.lock
+    exit 1
+fi
+# The paths to build come after "will be built:", and end at the next header.
+TO_BUILD=$(echo "$DRY_RUN" | sed -n '/will be built:/,/will be fetched/p' | grep '/nix/store/' || true)
+NAMES=$(IFS='|'; echo "${PACKAGES_TO_NEVER_BUILD[*]}")
+if BLOCKED=$(echo "$TO_BUILD" | grep -E "/nix/store/[a-z0-9]{32}-($NAMES)(-unwrapped|-wrapped)?-[0-9]"); then
+    echo "ERROR: these packages are not in the binary cache and would be built from source:"
+    echo "$BLOCKED"
+    echo "Reverting flake.lock. Try again in a few hours once the cache has caught up."
+    git -C $DIR_PATH checkout -- flake.lock
+    exit 1
+fi
 
 # home-manager switch. The text after "#" names the configuration of flake.nix,
 # which holds one for each machine under the id of that machine.
