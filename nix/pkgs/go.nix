@@ -2,9 +2,7 @@
 
 {
   home.packages = with pkgs; [
-    gcc
     delve
-    glibc
     gopls
     gosec
     golint
