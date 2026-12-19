@@ -5,14 +5,14 @@ set -e
 # Nix Home Manager Update Script
 #
 # Purpose:
-#   Updates Nix channels and applies the latest home-manager configuration.
+#   Updates the flake inputs and applies the latest home-manager configuration.
 #
 # Behavior:
-#   1. Updates all Nix channels to fetch the latest package definitions
-#   2. Runs nix flake update to get the latest nixpkgs revision
-#   3. Checks that large packages are available in the binary cache; reverts flake.lock if not
-#   4. Switches to the updated home-manager configuration using the flake
-#   5. Creates a backup of the previous configuration before switching
+#   1. Runs nix flake update to get the latest nixpkgs revision
+#   2. Checks that large packages are available in the binary cache; reverts flake.lock if not
+#   3. Switches to the updated home-manager configuration using the flake
+#   4. Creates a backup of the previous configuration before switching
+#   5. Expires generations older than 10 days and collects garbage
 #
 # Environment Variables:
 #   None

@@ -60,6 +60,11 @@
                     # Gives the id back to the shell, for startup_program.sh
                     # and for update.sh.
                     home.sessionVariables.NIX_SYSTEM_ID = id;
+                    # Pins <nixpkgs> and the "nixpkgs" flake to the revision of
+                    # flake.lock. Thus nix-shell -p and nix shell build from the
+                    # same nixpkgs as home-manager, and need no channel update.
+                    nix.channels = { inherit nixpkgs; };
+                    nix.registry.nixpkgs.flake = nixpkgs;
                 }
             ];
         };

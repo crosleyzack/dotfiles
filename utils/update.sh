@@ -15,12 +15,11 @@
 #   - dnf (Fedora/RHEL): upgrade, distro-sync
 #   - snap: refresh all snaps
 #   - flatpak: update all flatpaks
-#   - nix: update channels (with optional garbage collection)
 #   - homebrew: update formulae and casks
 #
 #   Development Tools:
-#   - rustup: update Rust toolchain
-#   - python pip: upgrade pip, wheel, setuptools, virtualenv
+#   - rustup: repair and update the stable Rust toolchain
+#   - uv: upgrade all uv tools
 #
 #   Configuration Management:
 #   - ansible: run packages playbook
@@ -47,6 +46,11 @@
 FILE_PATH=$(realpath $BASH_SOURCE)
 DIR_PATH=$(dirname $FILE_PATH)
 
+# home manager update
+if [ -x "$(command -v home-manager)" ]; then
+    bash $DIR_PATH/../nix/update.sh || echo "home manager update failed"
+fi
+
 # Apt packages
 if [ -x "$(command -v apt)" ]; then
     sudo apt update
@@ -64,11 +68,18 @@ fi
 
 # ansible
 if [ -x "$(command -v ansible)" ]; then
-    ansible-playbook -b "$FILE/../ansible/packages.yaml" --ask-become-pass
+    ansible-playbook -b "$DIR_PATH/../ansible/packages.yaml" --ask-become-pass
 fi
 
-# Update rust
+# Update rust. Runs after home manager, because its garbage collection can
+# delete the glibc that the Nix rustup patched into the toolchain. An install
+# of an unchanged toolchain does nothing, so a broken one must be removed first.
 if [ -x "$(command -v rustup)" ]; then
+    if ! rustup run stable rustc --version >/dev/null 2>&1; then
+        rustup toolchain uninstall stable
+    fi
+    rustup toolchain install stable
+    rustup default stable
     rustup update
 fi
 
@@ -78,26 +89,14 @@ if [ -x "$(command -v brew)" ]; then
     brew upgrade
 fi
 
-# Update important python libs
-if [ -x "$(command -v python)" ]; then
-    python -m pip install --upgrade --user wheel pip setuptools virtualenv
+# Update python tools. Nix manages uv itself, so "uv self update" would fail.
+if [ -x "$(command -v uv)" ]; then
+    uv tool upgrade --all
 fi
 
 # update snap
 if [ -x "$(command -v snap)" ]; then
     sudo snap refresh
-fi
-
-# update nix
-if [ -x "$(command -v nix-channel)" ]; then
-    nix-channel --update
-    # run periodically
-    # nix-collect-garbage -d
-fi
-
-# home manager update
-if [ -x "$(command -v home-manager)" ]; then
-    bash $DIR_PATH/../nix/update.sh
 fi
 
 # update flatpak
@@ -110,9 +109,9 @@ if [ -x "$(command -v code)" ]; then
     code --update-extensions
 fi
 
-# update omz
-if [ -x "$(command -v omz)" ]; then
-    omz update
+# update omz. omz is a zsh function, so bash cannot find or call it directly.
+if [ -d "${ZSH:-$HOME/.oh-my-zsh}" ]; then
+    zsh -ic "omz update"
 fi
 
 # update atuin-update
