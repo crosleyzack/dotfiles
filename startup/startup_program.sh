@@ -11,7 +11,7 @@
 # Behavior:
 #   1. Starts a detached tmux session named "main" in the background
 #   2. Determines which system profile to use based on NIX_SYSTEM_ID:
-#      - "framework": Launches work setup (Nix Zed, Firefox, Snap Slack, ptyxis)
+#      - "framework": Launches work setup (Nix Zed, Firefox, Snap Slack, ptyxis with tmux)
 #      - Default: Launches personal setup (Flatpak apps, ptyxis with tmux)
 #   3. Launches all applications in the selected profile:
 #      - Each program is executed in the background
@@ -27,7 +27,7 @@
 #   - Zed (from Nix)
 #   - Firefox
 #   - Slack (Snap)
-#   - Ptyxis terminal with the Nix zsh
+#   - Ptyxis terminal attached to the tmux session "main"
 #
 #   Default (personal):
 #   - Firefox
@@ -71,7 +71,7 @@ echo "NIX_SYSTEM_ID=$NIX_SYSTEM_ID"
 case $NIX_SYSTEM_ID in
     framework)
         # work
-        declare -a progs=("$NIX_BIN/zeditor" "firefox" "snap run slack" "ptyxis -e $NIX_BIN/zsh")
+        declare -a progs=("$NIX_BIN/zeditor" "firefox" "snap run slack" "ptyxis --new-window -- $NIX_BIN/tmux new-session -A -s main")
     ;;
     *)
         # default
