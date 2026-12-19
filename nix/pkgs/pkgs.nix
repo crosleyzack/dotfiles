@@ -6,7 +6,6 @@
     packages = with pkgs; [
       # languages
       uv
-      pyenv
     ];
   };
 }
