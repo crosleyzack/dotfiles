@@ -8,10 +8,13 @@ Run `./install.sh` to setup nix on this computer with home manager.
 
 Home Manager will not only install packages, but configure programs like zsh, vscode, atuin, etc.
 
-Use `update.sh` or `home-manager switch -b backup --flake ~/dev/dotfiles/nix` to update packages.
+Use `update.sh` or `home-manager switch -b backup --flake ~/dev/dotfiles/nix#$NIX_SYSTEM_ID` to update packages.
 
-[flake.nix](flake.nix) holds one configuration for each machine, under the name of the user of that machine.
-The home-manager command reads the configuration of the current user, thus the same command works on every machine.
+[flake.nix](flake.nix) holds one configuration for each machine, under the id of that machine:
+`framework`, `lenovo`, or `google`.
+Home manager sets `NIX_SYSTEM_ID` in every login shell,
+and `install.sh` writes the id to `~/.config/nix-system-id`,
+thus the same command works on every machine.
 [common.nix](common.nix) holds what all of them share, and `<machine>/home.nix` holds the rest.
 
 Use `home-manager expire-generations "<expire time>` to delete old home manager generations
@@ -35,6 +38,26 @@ All other systems default to a plain `/nix` on the root filesystem.
 
 A bind mount does not survive a reboot.
 See [google/README.md](google/README.md) to make it permanent on a VM.
+
+## What Nix does not install
+
+Install build toolchains with the system package manager, not with Nix:
+compilers, linkers, and the C library,
+such as `gcc`, `clang`, `binutils`, and `glibc`.
+On Ubuntu, `sudo apt install build-essential` covers them.
+
+A Nix compiler writes the store path of its glibc into each binary that it links.
+A build outside Nix, such as `go install` with cgo, a Python C extension, or `make`,
+puts that binary in your home directory, where no garbage collection root protects the glibc.
+A later update brings a new glibc,
+garbage collection deletes the old one,
+and the binary then fails with "No such file or directory".
+A system compiler links to `/lib64/ld-linux-x86-64.so.2`, which garbage collection never touches.
+A Nix `glibc` in the profile also puts its `ldd` ahead of the system one,
+and that `ldd` reports system libraries as "not found".
+
+A build that needs the Nix toolchain belongs in a dev shell (`nix develop`),
+which keeps its results in the store.
 
 ## utils
 

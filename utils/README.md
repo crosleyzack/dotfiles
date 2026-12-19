@@ -2,13 +2,30 @@
 
 Useful tools for managing dotfiles
 
+### av.sh
+
+Sets the default microphone and camera to the first PipeWire sources whose name holds `DEVICE_NAME`.
+The match ignores case, and the default is `C920`.
+Use it to switch between the laptop devices and an external USB device:
+`DEVICE_NAME=laptop ./av.sh`.
+It needs `wpctl` from WirePlumber.
+
+### security.sh
+
+Hardens the system and then reports its security status.
+It turns on `ufw`, which denies incoming connections and allows outgoing ones,
+and it sets the `sudo` password timeout to 1 minute in `/etc/sudoers.d/timeout`.
+It then checks AppArmor or SELinux, LUKS disk encryption, Secure Boot, and the TPM,
+and prints a warning for each one that is off.
+It changes only those two settings, and it needs `sudo`.
+
 ### devices.sh
 
 Changes device settings, currently just prevents touchpad from "saving power". (TODO make sure this still works)
 
 ### update.sh
 
-Updates system including `apt`, `nix`, `python`, and more.
+Updates system including `apt`, `nix` and home manager, `rustup`, `uv` tools, and more.
 
 ### clean.sh
 

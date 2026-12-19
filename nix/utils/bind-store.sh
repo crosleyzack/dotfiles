@@ -38,9 +38,9 @@
 #   invalid, and nix builds all packages from source.
 #
 #   A bind mount does not survive a reboot. To make it permanent, add an
-#   /etc/fstab entry, or run this script at boot. Use
-#   ../google/startup-script.sh when the root disk is disposable, because /etc
-#   does not survive either.
+#   /etc/fstab entry, or run this script at boot. Use the boot script of
+#   ../pkgs/cg.nix when the root disk is disposable, because /etc does not
+#   survive either.
 ################################################################################
 
 set -euo pipefail

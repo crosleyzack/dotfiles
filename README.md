@@ -22,6 +22,5 @@ To keep everything updated, run [utils/update.sh](utils/update.sh)
 ## TODO
 
 - is [firefox](./firefox) still necessary?
-- remove [dygma/setup.sh](./dygma/setup.sh) as redundant
 - remove [toolbox](./toolbox) in favor of nix-shell?
 - Look into moving Lenovo to Silverblue + Nix
