@@ -16,6 +16,6 @@ let
 in
 {
   # NOTE: udev on a host that is not NixOS does not read the rules of this
-  # package. Run dotfiles/dygma/setup.sh one time to copy them to /etc.
+  # package. Copy them to /etc one time, as dygma/README.md shows.
   home.packages = [ bazecor ];
 }
